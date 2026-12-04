@@ -17,7 +17,7 @@ class Topic extends Service
      */
     public function list(string $contactId, array $options = []): \Resend\Collection
     {
-        $payload = Payload::list("contacts/$contactId/topics", $options);
+        $payload = Payload::list('contacts/' . rawurlencode($contactId) . '/topics', $options);
 
         $result = $this->transporter->request($payload);
 
@@ -43,7 +43,7 @@ class Topic extends Service
      */
     public function update(string $contactId, array $parameters): \Resend\Contact
     {
-        $payload = Payload::update('contacts', "$contactId/topics", $parameters);
+        $payload = Payload::update('contacts', rawurlencode($contactId) . '/topics', $parameters);
 
         $result = $this->transporter->request($payload);
 
