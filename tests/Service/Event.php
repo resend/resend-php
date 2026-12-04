@@ -135,6 +135,21 @@ it('can send an event with contact_id', function () {
         ->event->toBe('user.created');
 });
 
+it('can send an event with an idempotency key', function () {
+    $client = mockClient('POST', 'events/send', [
+        'event' => 'user.created',
+        'email' => 'test@example.com',
+    ], ['Idempotency-Key' => 'order/123'], sentEvent());
+
+    $result = $client->events->send([
+        'event' => 'user.created',
+        'email' => 'test@example.com',
+    ], ['idempotency_key' => 'order/123']);
+
+    expect($result)->toBeInstanceOf(Event::class)
+        ->event->toBe('user.created');
+});
+
 it('throws when both email and contact_id are provided', function () {
     $client = mockClient('POST', 'events/send', [], [], sentEvent(), null);
 
