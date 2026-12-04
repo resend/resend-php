@@ -87,11 +87,18 @@ class Event extends Service
     /**
      * Send a named event to trigger matching automations.
      *
+     * Pass `idempotency_key` in `$options` to start the matching automations
+     * only once. A retry with the same key, event name and contact within 24
+     * hours returns the first successful response and starts no runs. A failed
+     * request is not stored, so you can retry it with the same key. Reusing the
+     * key while the first request is still running returns a 409.
+     *
      * @param array{event: string, email?: string, contact_id?: string, payload?: array|object} $parameters
+     * @param array{'idempotency_key'?: string} $options
      *
      * @see https://resend.com/docs/api-reference/events/send-event
      */
-    public function send(array $parameters): \Resend\Event
+    public function send(array $parameters, array $options = []): \Resend\Event
     {
         $hasEmail = array_key_exists('email', $parameters) && is_string($parameters['email']) && trim((string) $parameters['email']) !== '';
         $hasContactId = array_key_exists('contact_id', $parameters) && is_string($parameters['contact_id']) && trim((string) $parameters['contact_id']) !== '';
@@ -100,7 +107,7 @@ class Event extends Service
             throw new InvalidArgumentException('Either contact_id or email must be provided, but not both.');
         }
 
-        $payload = Payload::create('events/send', $parameters);
+        $payload = Payload::create('events/send', $parameters, $options);
 
         $result = $this->transporter->request($payload);
 
