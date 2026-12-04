@@ -16,7 +16,7 @@ it('can get a list of topic resources for a contact by ID', function () {
 });
 
 it('can get a list of topic resources for a contact by email', function () {
-    $client = mockClient('GET', 'contacts/steve.wozniak@gmail.com/topics', [], [], contactTopics());
+    $client = mockClient('GET', 'contacts/steve.wozniak%40gmail.com/topics', [], [], contactTopics());
 
     $result = $client->contacts->topics->get('steve.wozniak@gmail.com');
 
@@ -52,7 +52,7 @@ it('can list a page of topic resources for a contact', function () {
 });
 
 it('can list the previous page of topic resources for a contact by email', function () {
-    $client = mockClient('GET', 'contacts/steve.wozniak@gmail.com/topics?limit=2&before=ac7503ac-e027-4aea-94b3-b0acd46f65f9', [], [], contactTopics());
+    $client = mockClient('GET', 'contacts/steve.wozniak%40gmail.com/topics?limit=2&before=ac7503ac-e027-4aea-94b3-b0acd46f65f9', [], [], contactTopics());
 
     $result = $client->contacts->topics->list('steve.wozniak@gmail.com', [
         'limit' => 2,

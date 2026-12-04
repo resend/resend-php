@@ -9,7 +9,7 @@ class Segment extends Service
 {
     public function add(string $contact, string $segmentId): \Resend\Segment
     {
-        $payload = Payload::create("contacts/$contact/segments/$segmentId", []);
+        $payload = Payload::create('contacts/' . rawurlencode($contact) . "/segments/$segmentId", []);
 
         $result = $this->transporter->request($payload);
 
@@ -26,7 +26,7 @@ class Segment extends Service
      */
     public function list(string $contactId, array $options = []): \Resend\Collection
     {
-        $payload = Payload::list("contacts/$contactId/segments", $options);
+        $payload = Payload::list('contacts/' . rawurlencode($contactId) . '/segments', $options);
 
         $result = $this->transporter->request($payload);
 
@@ -35,7 +35,7 @@ class Segment extends Service
 
     public function remove(string $contact, string $segmentId): \Resend\Segment
     {
-        $payload = Payload::delete("contacts/$contact/segments", $segmentId);
+        $payload = Payload::delete('contacts/' . rawurlencode($contact) . '/segments', $segmentId);
 
         $result = $this->transporter->request($payload);
 

@@ -37,3 +37,25 @@ it('can remove a contact from a segment', function () {
     expect($result)->toBeInstanceOf(Segment::class)
         ->id->toBe('78261eea-8f8b-4381-83c6-79fa7120f1cf');
 });
+
+it('encodes a contact email when adding it to a segment', function () {
+    $client = mockClient('POST', 'contacts/a%23b%40example.com/segments/78261eea-8f8b-4381-83c6-79fa7120f1cf', [], [], segment());
+
+    $result = $client->contacts->segments->add(
+        contact: 'a#b@example.com',
+        segmentId: '78261eea-8f8b-4381-83c6-79fa7120f1cf'
+    );
+
+    expect($result)->toBeInstanceOf(Segment::class);
+});
+
+it('encodes a contact email when removing it from a segment', function () {
+    $client = mockClient('DELETE', 'contacts/a%23b%40example.com/segments/78261eea-8f8b-4381-83c6-79fa7120f1cf', [], [], segment());
+
+    $result = $client->contacts->segments->remove(
+        contact: 'a#b@example.com',
+        segmentId: '78261eea-8f8b-4381-83c6-79fa7120f1cf'
+    );
+
+    expect($result)->toBeInstanceOf(Segment::class);
+});
