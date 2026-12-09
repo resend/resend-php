@@ -44,7 +44,7 @@ class Audience extends Service
      */
     public function list(array $options = []): \Resend\Collection
     {
-        $this->warnIfMissingLimit(__METHOD__, 'audiences', $options);
+        $this->warnListWithoutLimit(__METHOD__, 'audiences', $options);
 
         $payload = Payload::list('audiences', $options);
 

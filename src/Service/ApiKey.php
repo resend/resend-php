@@ -30,7 +30,7 @@ class ApiKey extends Service
      */
     public function list(array $options = []): \Resend\Collection
     {
-        $this->warnIfMissingLimit(__METHOD__, 'api-keys', $options);
+        $this->warnListWithoutLimit(__METHOD__, 'api-keys', $options);
 
         $payload = Payload::list('api-keys', $options);
 

@@ -62,7 +62,7 @@ class Domain extends Service
      */
     public function list(array $options = []): \Resend\Collection
     {
-        $this->warnIfMissingLimit(__METHOD__, 'domains', $options);
+        $this->warnListWithoutLimit(__METHOD__, 'domains', $options);
 
         $payload = Payload::list('domains', $options);
 

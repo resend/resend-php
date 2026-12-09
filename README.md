@@ -53,7 +53,7 @@ foreach ($resend->domains->listAll() as $domain) {
 }
 ```
 
-From March 9, 2027 the API requires `limit` when listing API keys, audiences, broadcasts, domains, segments and segment contacts. Calling those `list()` methods without `limit` now triggers an `E_USER_DEPRECATED` notice.
+From March 9, 2027, listing API keys, audiences, broadcasts, domains, segments or segment contacts without `limit` returns only the first 100 items (check `has_more`) instead of every item. Calling those `list()` methods without `limit` triggers a one-time `E_USER_NOTICE` as a reminder.
 
 > **Note**
 > This client is inspired by [OpenAI PHP](https://github.com/openai-php).

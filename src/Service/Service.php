@@ -125,7 +125,7 @@ abstract class Service
     /**
      * Warn once per process per method when a list call has no `limit`.
      */
-    protected function warnIfMissingLimit(string $method, string $resource, array $options): void
+    protected function warnListWithoutLimit(string $method, string $resource, array $options): void
     {
         if (isset($options['limit']) || isset(self::$missingLimitWarnings[$method])) {
             return;
@@ -134,8 +134,8 @@ abstract class Service
         self::$missingLimitWarnings[$method] = true;
 
         trigger_error(
-            "Calling {$resource} list without `limit` is deprecated. From March 9, 2027 the API requires `limit` and returns an error without it. Pass `limit` (1-100), or use `listAll()` to fetch every item. See https://resend.com/docs/api-reference/pagination",
-            E_USER_DEPRECATED
+            "From March 9, 2027, calling {$resource} list without `limit` returns only the first 100 items (check `has_more`) instead of every item. Pass `limit` and page with `after`, or use `listAll()` to fetch every item. See https://resend.com/docs/api-reference/pagination",
+            E_USER_NOTICE
         );
     }
 

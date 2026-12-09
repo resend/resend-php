@@ -38,11 +38,11 @@ function mockSequentialClient(array $responses): Client
 }
 
 /**
- * Run the callback and return the E_USER_DEPRECATED messages it triggered.
+ * Run the callback and return the E_USER_NOTICE messages it triggered.
  *
  * @return string[]
  */
-function captureDeprecations(callable $callback): array
+function captureListNotices(callable $callback): array
 {
     $messages = [];
 
@@ -50,7 +50,7 @@ function captureDeprecations(callable $callback): array
         $messages[] = $message;
 
         return true;
-    }, E_USER_DEPRECATED);
+    }, E_USER_NOTICE);
 
     try {
         $callback();
@@ -86,13 +86,13 @@ dataset('limit-required lists', [
 it('warns once when listing without a limit and still sends no limit', function (string $path, Closure $list) {
     $client = mockSequentialClient([[$path, listPage([], false)], [$path, listPage([], false)]]);
 
-    $messages = captureDeprecations(function () use ($client, $list) {
+    $messages = captureListNotices(function () use ($client, $list) {
         $list($client, []);
         $list($client, []);
     });
 
     expect($messages)->toHaveCount(1)
-        ->and($messages[0])->toContain('without `limit` is deprecated')
+        ->and($messages[0])->toContain('without `limit` returns only the first 100 items')
         ->and($messages[0])->toContain('March 9, 2027')
         ->and($messages[0])->toContain('listAll()');
 })->with('limit-required lists');
@@ -100,7 +100,7 @@ it('warns once when listing without a limit and still sends no limit', function 
 it('does not warn when listing with a limit', function (string $path, Closure $list) {
     $client = mockSequentialClient([["{$path}?limit=10", listPage([], false)]]);
 
-    $messages = captureDeprecations(fn () => $list($client, ['limit' => 10]));
+    $messages = captureListNotices(fn () => $list($client, ['limit' => 10]));
 
     expect($messages)->toBeEmpty();
 })->with('limit-required lists');
@@ -108,7 +108,7 @@ it('does not warn when listing with a limit', function (string $path, Closure $l
 it('does not warn when listing all contacts without a segment', function () {
     $client = mockSequentialClient([['contacts', listPage([], false)]]);
 
-    $messages = captureDeprecations(fn () => $client->contacts->list());
+    $messages = captureListNotices(fn () => $client->contacts->list());
 
     expect($messages)->toBeEmpty();
 });
@@ -121,7 +121,7 @@ it('walks every page with listAll, passing the last id as after', function () {
     ]);
 
     $items = [];
-    $messages = captureDeprecations(function () use ($client, &$items) {
+    $messages = captureListNotices(function () use ($client, &$items) {
         foreach ($client->domains->listAll(['limit' => 2]) as $domain) {
             $items[] = $domain;
         }

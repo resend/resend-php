@@ -69,7 +69,7 @@ class Contact extends Service
         $segmentId = array_key_exists('segment_id', $options) ? $options['segment_id'] : null;
 
         if ($segmentId) {
-            $this->warnIfMissingLimit(__METHOD__, 'segment contacts', $options);
+            $this->warnListWithoutLimit(__METHOD__, 'segment contacts', $options);
         }
 
         $payload = $segmentId

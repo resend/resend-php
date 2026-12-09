@@ -44,7 +44,7 @@ class Segment extends Service
      */
     public function list(array $options = []): \Resend\Collection
     {
-        $this->warnIfMissingLimit(__METHOD__, 'segments', $options);
+        $this->warnListWithoutLimit(__METHOD__, 'segments', $options);
 
         $payload = Payload::list('segments', $options);
 

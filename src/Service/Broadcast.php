@@ -58,7 +58,7 @@ class Broadcast extends Service
      */
     public function list(array $options = []): \Resend\Collection
     {
-        $this->warnIfMissingLimit(__METHOD__, 'broadcasts', $options);
+        $this->warnListWithoutLimit(__METHOD__, 'broadcasts', $options);
 
         $payload = Payload::list('broadcasts', $options);
 
