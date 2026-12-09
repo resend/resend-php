@@ -30,11 +30,26 @@ class ApiKey extends Service
      */
     public function list(array $options = []): \Resend\Collection
     {
+        $this->warnIfMissingLimit(__METHOD__, 'api-keys', $options);
+
         $payload = Payload::list('api-keys', $options);
 
         $result = $this->transporter->request($payload);
 
         return $this->createResource('api-keys', $result);
+    }
+
+    /**
+     * Iterate every API key, fetching pages of `limit` (default 100) as needed.
+     *
+     * @param array{'limit'?: int} $options
+     * @return \Generator<int, \Resend\ApiKey>
+     *
+     * @see https://resend.com/docs/api-reference/pagination
+     */
+    public function listAll(array $options = []): \Generator
+    {
+        return $this->paginate($this->list(...), $options);
     }
 
     /**

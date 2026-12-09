@@ -58,11 +58,26 @@ class Broadcast extends Service
      */
     public function list(array $options = []): \Resend\Collection
     {
+        $this->warnIfMissingLimit(__METHOD__, 'broadcasts', $options);
+
         $payload = Payload::list('broadcasts', $options);
 
         $result = $this->transporter->request($payload);
 
         return $this->createResource('broadcasts', $result);
+    }
+
+    /**
+     * Iterate every broadcast, fetching pages of `limit` (default 100) as needed.
+     *
+     * @param array{'limit'?: int} $options
+     * @return \Generator<int, \Resend\Broadcast>
+     *
+     * @see https://resend.com/docs/api-reference/pagination
+     */
+    public function listAll(array $options = []): \Generator
+    {
+        return $this->paginate($this->list(...), $options);
     }
 
     /**

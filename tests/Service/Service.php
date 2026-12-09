@@ -17,9 +17,9 @@ it('can create a new resource class from an API response', function () {
 });
 
 it('can create a new collection class of resources from an API response', function () {
-    $client = mockClient('GET', 'api-keys', [], [], apiKeys());
+    $client = mockClient('GET', 'api-keys?limit=10', [], [], apiKeys());
 
-    $apiKeys = $client->apiKeys->list();
+    $apiKeys = $client->apiKeys->list(['limit' => 10]);
 
     expect($apiKeys)->toBeInstanceOf(Collection::class)
         ->and($apiKeys->data)->toBeArray();

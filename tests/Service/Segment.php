@@ -29,9 +29,9 @@ it('can create a segment resource', function () {
 });
 
 it('can list a segment resource', function () {
-    $client = mockClient('GET', 'segments', [], [], segments());
+    $client = mockClient('GET', 'segments?limit=10', [], [], segments());
 
-    $result = $client->segments->list();
+    $result = $client->segments->list(['limit' => 10]);
 
     expect($result)->toBeInstanceOf(Collection::class)
         ->data->toBeArray();

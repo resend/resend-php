@@ -37,5 +37,23 @@ $resend->emails->send([
 ]);
 ```
 
+## Pagination
+
+List methods accept `limit` (1-100) and the `after` / `before` cursors:
+
+```php
+$domains = $resend->domains->list(['limit' => 20]);
+```
+
+To iterate every item, use `listAll()`, which fetches pages lazily (`limit` defaults to 100):
+
+```php
+foreach ($resend->domains->listAll() as $domain) {
+    echo $domain->name;
+}
+```
+
+From March 9, 2027 the API requires `limit` when listing API keys, audiences, broadcasts, domains, segments and segment contacts. Calling those `list()` methods without `limit` now triggers an `E_USER_DEPRECATED` notice.
+
 > **Note**
 > This client is inspired by [OpenAI PHP](https://github.com/openai-php).

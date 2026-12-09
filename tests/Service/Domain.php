@@ -44,9 +44,9 @@ it('can create a domain resource', function () {
 });
 
 it('can get a list of domain resources', function () {
-    $client = mockClient('GET', 'domains', [], [], domains());
+    $client = mockClient('GET', 'domains?limit=10', [], [], domains());
 
-    $result = $client->domains->list();
+    $result = $client->domains->list(['limit' => 10]);
 
     expect($result)->toBeInstanceOf(Collection::class)
         ->data->toBeArray();

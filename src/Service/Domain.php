@@ -62,11 +62,26 @@ class Domain extends Service
      */
     public function list(array $options = []): \Resend\Collection
     {
+        $this->warnIfMissingLimit(__METHOD__, 'domains', $options);
+
         $payload = Payload::list('domains', $options);
 
         $result = $this->transporter->request($payload);
 
         return $this->createResource('domains', $result);
+    }
+
+    /**
+     * Iterate every domain, fetching pages of `limit` (default 100) as needed.
+     *
+     * @param array{'limit'?: int} $options
+     * @return \Generator<int, \Resend\Domain>
+     *
+     * @see https://resend.com/docs/api-reference/pagination
+     */
+    public function listAll(array $options = []): \Generator
+    {
+        return $this->paginate($this->list(...), $options);
     }
 
     /**

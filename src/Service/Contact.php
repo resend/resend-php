@@ -68,6 +68,10 @@ class Contact extends Service
     {
         $segmentId = array_key_exists('segment_id', $options) ? $options['segment_id'] : null;
 
+        if ($segmentId) {
+            $this->warnIfMissingLimit(__METHOD__, 'segment contacts', $options);
+        }
+
         $payload = $segmentId
             ? Payload::list("segments/{$segmentId}/contacts", $options)
             : Payload::list('contacts', $options);
@@ -75,6 +79,19 @@ class Contact extends Service
         $result = $this->transporter->request($payload);
 
         return $this->createResource('contacts', $result);
+    }
+
+    /**
+     * Iterate every contact (optionally of a segment), fetching pages of `limit` (default 100) as needed.
+     *
+     * @param array{'segment_id'?: string, 'limit'?: int} $options
+     * @return \Generator<int, \Resend\Contact>
+     *
+     * @see https://resend.com/docs/api-reference/pagination
+     */
+    public function listAll(array $options = []): \Generator
+    {
+        return $this->paginate($this->list(...), $options);
     }
 
     /**
