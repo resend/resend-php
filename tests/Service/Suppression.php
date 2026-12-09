@@ -15,12 +15,20 @@ it('can get a suppression by id', function () {
 });
 
 it('can get a suppression by email', function () {
-    $client = mockClient('GET', 'suppressions/steve.wozniak@example.com', [], [], suppression());
+    $client = mockClient('GET', 'suppressions/steve.wozniak%40example.com', [], [], suppression());
 
     $result = $client->suppressions->get('steve.wozniak@example.com');
 
     expect($result)->toBeInstanceOf(Suppression::class)
         ->email->toBe('steve.wozniak@example.com');
+});
+
+it('encodes reserved characters when getting a suppression by email', function () {
+    $client = mockClient('GET', 'suppressions/steve%23wozniak%3F%2Fx%40example.com', [], [], suppression());
+
+    $result = $client->suppressions->get('steve#wozniak?/x@example.com');
+
+    expect($result)->toBeInstanceOf(Suppression::class);
 });
 
 it('can add an email to the suppression list', function () {
@@ -64,12 +72,20 @@ it('can remove a suppression by id', function () {
 });
 
 it('can remove a suppression by email', function () {
-    $client = mockClient('DELETE', 'suppressions/steve.wozniak@example.com', [], [], suppression());
+    $client = mockClient('DELETE', 'suppressions/steve.wozniak%40example.com', [], [], suppression());
 
     $result = $client->suppressions->remove('steve.wozniak@example.com');
 
     expect($result)->toBeInstanceOf(Suppression::class)
         ->email->toBe('steve.wozniak@example.com');
+});
+
+it('encodes reserved characters when removing a suppression by email', function () {
+    $client = mockClient('DELETE', 'suppressions/steve%23wozniak%3F%2Fx%40example.com', [], [], suppression());
+
+    $result = $client->suppressions->remove('steve#wozniak?/x@example.com');
+
+    expect($result)->toBeInstanceOf(Suppression::class);
 });
 
 it('can add a batch of emails to a suppression list', function () {

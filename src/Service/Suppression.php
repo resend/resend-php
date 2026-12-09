@@ -27,7 +27,7 @@ class Suppression extends Service
      */
     public function get(string $idOrEmail): \Resend\Suppression
     {
-        $payload = Payload::get('suppressions', $idOrEmail);
+        $payload = Payload::get('suppressions', rawurlencode($idOrEmail));
 
         $result = $this->transporter->request($payload);
 
@@ -73,7 +73,7 @@ class Suppression extends Service
      */
     public function remove(string $idOrEmail): \Resend\Suppression
     {
-        $payload = Payload::delete('suppressions', $idOrEmail);
+        $payload = Payload::delete('suppressions', rawurlencode($idOrEmail));
 
         $result = $this->transporter->request($payload);
 
