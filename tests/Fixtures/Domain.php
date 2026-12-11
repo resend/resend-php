@@ -102,3 +102,26 @@ function domainClaim(): array
         'expires_at' => '2026-06-23 17:12:02.059593+00',
     ];
 }
+
+function domainConnectLink(): array
+{
+    return [
+        'object' => 'connect_link',
+        'supported' => true,
+        'dns_provider' => 'cloudflare',
+        'links' => [
+            [
+                'purpose' => 'mail',
+                'url' => 'https://dash.cloudflare.com/domainconnect/v2/domainTemplates/providers/resend.com/services/mail-send-and-receive-hybrid/apply?domain=example.com',
+            ],
+        ],
+    ];
+}
+
+function unsupportedDomainConnectLink(): array
+{
+    return [
+        'object' => 'connect_link',
+        'supported' => false,
+    ];
+}

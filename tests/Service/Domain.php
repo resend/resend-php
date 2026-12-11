@@ -1,7 +1,10 @@
 <?php
 
+use Resend\Client;
 use Resend\Collection;
+use Resend\Contracts\Transporter;
 use Resend\Domain;
+use Resend\Domains\ConnectLink;
 
 it('can get a domain resource', function () {
     $client = mockClient('GET', 'domains/d91cd9bd-1176-453e-8fc1-35364d380206', [], [], domain());
@@ -101,3 +104,34 @@ it('can verify a domain resource scoped to the Forge record', function () {
     expect($result)->toBeInstanceOf(Domain::class)
         ->id->toBe('d91cd9bd-1176-453e-8fc1-35364d380206');
 });
+
+it('can get the connect link of a domain', function () {
+    $client = mockClient('GET', 'domains/d91cd9bd-1176-453e-8fc1-35364d380206/connect-link', [], [], domainConnectLink());
+
+    $result = $client->domains->getConnectLink('d91cd9bd-1176-453e-8fc1-35364d380206');
+
+    expect($result)->toBeInstanceOf(ConnectLink::class)
+        ->object->toBe('connect_link')
+        ->supported->toBeTrue()
+        ->dns_provider->toBe('cloudflare')
+        ->links->toBe(domainConnectLink()['links']);
+});
+
+it('can get the connect link of a domain whose DNS provider is not supported', function () {
+    $client = mockClient('GET', 'domains/d91cd9bd-1176-453e-8fc1-35364d380206/connect-link', [], [], unsupportedDomainConnectLink());
+
+    $result = $client->domains->getConnectLink('d91cd9bd-1176-453e-8fc1-35364d380206');
+
+    expect($result)->toBeInstanceOf(ConnectLink::class)
+        ->supported->toBeFalse()
+        ->dns_provider->toBeNull()
+        ->links->toBeNull();
+});
+
+it('can not get the connect link of a domain with an empty ID', function () {
+    /** @var Mockery\MockInterface|Transporter $transporter */
+    $transporter = Mockery::mock(Transporter::class);
+    $client = new Client($transporter);
+
+    $client->domains->getConnectLink('');
+})->throws(InvalidArgumentException::class, 'The domain ID must be a non-empty string.');
