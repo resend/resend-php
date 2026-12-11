@@ -143,3 +143,29 @@ it('stops listAll when has_more is false, defaulting the limit to 100 and keepin
     expect($items)->toHaveCount(2)
         ->each->toBeInstanceOf(Contact::class);
 });
+
+dataset('auto-pagers', [
+    'api keys' => ['api-keys', fn (Client $client) => $client->apiKeys->listAll(['limit' => 1])],
+    'audiences' => ['audiences', fn (Client $client) => $client->audiences->listAll(['limit' => 1])],
+    'broadcasts' => ['broadcasts', fn (Client $client) => $client->broadcasts->listAll(['limit' => 1])],
+    'domains' => ['domains', fn (Client $client) => $client->domains->listAll(['limit' => 1])],
+    'segments' => ['segments', fn (Client $client) => $client->segments->listAll(['limit' => 1])],
+    'segment contacts' => ['segments/seg_123/contacts', fn (Client $client) => $client->contacts->listAll(['segment_id' => 'seg_123', 'limit' => 1])],
+]);
+
+it('walks two pages with listAll for every resource', function (string $path, Closure $listAll) {
+    $client = mockSequentialClient([
+        ["{$path}?limit=1", listPage(['first'], true)],
+        ["{$path}?limit=1&after=first", listPage(['second'], false)],
+    ]);
+
+    $ids = [];
+    $messages = captureListNotices(function () use ($client, $listAll, &$ids) {
+        foreach ($listAll($client) as $item) {
+            $ids[] = $item->id;
+        }
+    });
+
+    expect($ids)->toBe(['first', 'second'])
+        ->and($messages)->toBeEmpty();
+})->with('auto-pagers');

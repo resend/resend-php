@@ -39,13 +39,13 @@ $resend->emails->send([
 
 ## Pagination
 
-List methods accept `limit` (1-100) and the `after` / `before` cursors:
+Paginated list methods accept `limit` (1-100) and the `after` / `before` cursors:
 
 ```php
 $domains = $resend->domains->list(['limit' => 20]);
 ```
 
-To iterate every item, use `listAll()`, which fetches pages lazily (`limit` defaults to 100):
+To iterate every API key, audience, broadcast, domain, segment or contact, use `listAll()`, which fetches pages lazily (`limit` defaults to 100):
 
 ```php
 foreach ($resend->domains->listAll() as $domain) {
