@@ -17,6 +17,7 @@ use Resend\Contacts\Topic as ContactTopic;
 use Resend\Contracts\Transporter;
 use Resend\Domain;
 use Resend\Domains\Claim as DomainClaim;
+use Resend\Domains\ConnectLink as DomainConnectLink;
 use Resend\Email;
 use Resend\Emails\Attachment;
 use Resend\Emails\Receiving;
@@ -59,6 +60,7 @@ abstract class Service
         'contacts' => Contact::class,
         'domains' => Domain::class,
         'domain-claims' => DomainClaim::class,
+        'domain-connect-links' => DomainConnectLink::class,
         'emails' => Email::class,
         'emails-metrics' => Metrics::class,
         'events' => Event::class,

@@ -2,6 +2,7 @@
 
 namespace Resend\Service;
 
+use InvalidArgumentException;
 use Resend\Contracts\Transporter;
 use Resend\Service\Domains\Claim;
 use Resend\Service\Domains\Forge;
@@ -36,6 +37,27 @@ class Domain extends Service
         $result = $this->transporter->request($payload);
 
         return $this->createResource('domains', $result);
+    }
+
+    /**
+     * Retrieve the Domain Connect links for a domain with the given ID.
+     *
+     * When the DNS provider of the domain does not support Domain Connect,
+     * `supported` is false and `dns_provider` and `links` are absent.
+     *
+     * @see https://resend.com/docs/api-reference/domains/get-domain-connect-link
+     */
+    public function getConnectLink(string $id): \Resend\Domains\ConnectLink
+    {
+        if (trim($id) === '') {
+            throw new InvalidArgumentException('The domain ID must be a non-empty string.');
+        }
+
+        $payload = Payload::get("domains/{$id}", 'connect-link');
+
+        $result = $this->transporter->request($payload);
+
+        return $this->createResource('domain-connect-links', $result);
     }
 
     /**
