@@ -45,12 +45,19 @@ Paginated list methods accept `limit` (1-100) and the `after` / `before` cursors
 $domains = $resend->domains->list(['limit' => 20]);
 ```
 
-To iterate every API key, audience, broadcast, domain, segment or contact, use `listAll()`, which fetches pages lazily (`limit` defaults to 100):
+To get every item, page with `after` until `has_more` is false:
 
 ```php
-foreach ($resend->domains->listAll() as $domain) {
-    echo $domain->name;
-}
+$domains = [];
+$params = ['limit' => 100];
+
+do {
+    $page = $resend->domains->list($params);
+    foreach ($page as $domain) {
+        $domains[] = $domain;
+    }
+    $params['after'] = end($domains)?->id;
+} while ($page->has_more);
 ```
 
 From March 9, 2027, listing API keys, audiences, broadcasts, domains, segments or segment contacts without `limit` returns only the first 100 items (check `has_more`) instead of every item. Calling those `list()` methods without `limit` triggers a one-time `E_USER_NOTICE` as a reminder.

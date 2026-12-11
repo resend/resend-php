@@ -72,19 +72,6 @@ class Domain extends Service
     }
 
     /**
-     * Iterate every domain, fetching pages of `limit` (default 100) as needed.
-     *
-     * @param array{'limit'?: int} $options
-     * @return \Generator<int, \Resend\Domain>
-     *
-     * @see https://resend.com/docs/api-reference/pagination
-     */
-    public function listAll(array $options = []): \Generator
-    {
-        return $this->paginate($this->list(...), $options);
-    }
-
-    /**
      * Update a domain with the given ID.
      *
      * @see https://resend.com/docs/api-reference/domains/update-domain

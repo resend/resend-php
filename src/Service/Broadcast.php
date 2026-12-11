@@ -68,19 +68,6 @@ class Broadcast extends Service
     }
 
     /**
-     * Iterate every broadcast, fetching pages of `limit` (default 100) as needed.
-     *
-     * @param array{'limit'?: int} $options
-     * @return \Generator<int, \Resend\Broadcast>
-     *
-     * @see https://resend.com/docs/api-reference/pagination
-     */
-    public function listAll(array $options = []): \Generator
-    {
-        return $this->paginate($this->list(...), $options);
-    }
-
-    /**
      * Retrieve the recipients of a broadcast for a given event type.
      *
      * @param array{'type': string, 'email'?: string, 'bounce_type'?: string, 'limit'?: int, 'before'?: string, 'after'?: string} $options

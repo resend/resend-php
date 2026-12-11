@@ -134,34 +134,11 @@ abstract class Service
         self::$missingLimitWarnings[$method] = true;
 
         trigger_error(
-            "From March 9, 2027, calling {$resource} list without `limit` returns only the first 100 items (check `has_more`) instead of every item. Pass `limit` and page with `after`, or use `listAll()` to fetch every item. See https://resend.com/docs/api-reference/pagination",
+            "From March 9, 2027, calling {$resource} list without `limit` returns only the first 100 items (check `has_more`) instead of every item. Pass `limit` and page with `after`. See https://resend.com/docs/api-reference/pagination",
             E_USER_NOTICE
         );
     }
 
-    /**
-     * Iterate every item of a cursor-paginated list endpoint.
-     *
-     * @param  callable(array): Collection  $list
-     * @return \Generator<int, \Resend\Resource>
-     */
-    protected function paginate(callable $list, array $options): \Generator
-    {
-        unset($options['before'], $options['after']);
-        $options['limit'] ??= 100;
-
-        do {
-            $page = $list($options);
-
-            $last = null;
-            foreach ($page as $item) {
-                yield $item;
-                $last = $item;
-            }
-
-            $options['after'] = $last?->id;
-        } while ($page->has_more && $last !== null);
-    }
 
     /**
      * Send list values as comma-separated strings and booleans as `true` or `false`.

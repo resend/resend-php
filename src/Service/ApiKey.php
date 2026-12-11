@@ -40,19 +40,6 @@ class ApiKey extends Service
     }
 
     /**
-     * Iterate every API key, fetching pages of `limit` (default 100) as needed.
-     *
-     * @param array{'limit'?: int} $options
-     * @return \Generator<int, \Resend\ApiKey>
-     *
-     * @see https://resend.com/docs/api-reference/pagination
-     */
-    public function listAll(array $options = []): \Generator
-    {
-        return $this->paginate($this->list(...), $options);
-    }
-
-    /**
      * Update an API key with the given ID.
      *
      * @see https://resend.com/docs/api-reference/api-keys/update-api-key

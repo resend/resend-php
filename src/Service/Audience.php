@@ -54,19 +54,6 @@ class Audience extends Service
     }
 
     /**
-     * Iterate every audience, fetching pages of `limit` (default 100) as needed.
-     *
-     * @param array{'limit'?: int} $options
-     * @return \Generator<int, \Resend\Audience>
-     *
-     * @see https://resend.com/docs/api-reference/pagination
-     */
-    public function listAll(array $options = []): \Generator
-    {
-        return $this->paginate($this->list(...), $options);
-    }
-
-    /**
      * Remove a audience with the given ID.
      *
      * @see https://resend.com/docs/api-reference/audiences/delete-audience

@@ -82,19 +82,6 @@ class Contact extends Service
     }
 
     /**
-     * Iterate every contact (optionally of a segment), fetching pages of `limit` (default 100) as needed.
-     *
-     * @param array{'segment_id'?: string, 'limit'?: int} $options
-     * @return \Generator<int, \Resend\Contact>
-     *
-     * @see https://resend.com/docs/api-reference/pagination
-     */
-    public function listAll(array $options = []): \Generator
-    {
-        return $this->paginate($this->list(...), $options);
-    }
-
-    /**
      * Update a contact by ID or email.
      *
      * @see https://resend.com/docs/api-reference/contacts/update-contacts
