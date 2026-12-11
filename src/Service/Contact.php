@@ -68,6 +68,10 @@ class Contact extends Service
     {
         $segmentId = array_key_exists('segment_id', $options) ? $options['segment_id'] : null;
 
+        if ($segmentId) {
+            $this->warnListWithoutLimit(__METHOD__, 'segment contacts', $options);
+        }
+
         $payload = $segmentId
             ? Payload::list("segments/{$segmentId}/contacts", $options)
             : Payload::list('contacts', $options);

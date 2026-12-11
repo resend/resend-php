@@ -26,9 +26,9 @@ it('can create an audience resource', function () {
 });
 
 it('can get a list of audience resources', function () {
-    $client = mockClient('GET', 'audiences', [], [], audiences());
+    $client = mockClient('GET', 'audiences?limit=10', [], [], audiences());
 
-    $result = $client->audiences->list();
+    $result = $client->audiences->list(['limit' => 10]);
 
     expect($result)->toBeInstanceOf(Collection::class)
         ->data->toBeArray();

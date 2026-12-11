@@ -116,6 +116,31 @@ abstract class Service
     }
 
     /**
+     * The list methods that already warned about a missing `limit`.
+     *
+     * @var array<string, true>
+     */
+    private static array $missingLimitWarnings = [];
+
+    /**
+     * Warn once per process per method when a list call has no `limit`.
+     */
+    protected function warnListWithoutLimit(string $method, string $resource, array $options): void
+    {
+        if (isset($options['limit']) || isset(self::$missingLimitWarnings[$method])) {
+            return;
+        }
+
+        self::$missingLimitWarnings[$method] = true;
+
+        trigger_error(
+            "From March 9, 2027, calling {$resource} list without `limit` returns only the first 100 items (check `has_more`) instead of every item. Pass `limit` and page with `after`. See https://resend.com/docs/api-reference/pagination",
+            E_USER_NOTICE
+        );
+    }
+
+
+    /**
      * Send list values as comma-separated strings and booleans as `true` or `false`.
      */
     protected function toQuery(array $options): array

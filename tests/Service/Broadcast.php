@@ -45,9 +45,9 @@ it('can update a broadcast resource', function () {
 });
 
 it('can get a list of broadcast resources', function () {
-    $client = mockClient('GET', 'broadcasts', [], [], broadcasts());
+    $client = mockClient('GET', 'broadcasts?limit=10', [], [], broadcasts());
 
-    $result = $client->broadcasts->list();
+    $result = $client->broadcasts->list(['limit' => 10]);
 
     expect($result)->toBeInstanceOf(Collection::class)
         ->data->toBeArray();

@@ -62,6 +62,8 @@ class Domain extends Service
      */
     public function list(array $options = []): \Resend\Collection
     {
+        $this->warnListWithoutLimit(__METHOD__, 'domains', $options);
+
         $payload = Payload::list('domains', $options);
 
         $result = $this->transporter->request($payload);

@@ -1,0 +1,112 @@
+<?php
+
+use Resend\Client;
+use Resend\Contracts\Transporter;
+use Resend\Service\Service;
+use Resend\ValueObjects\ApiKey;
+use Resend\ValueObjects\Transporter\BaseUri;
+use Resend\ValueObjects\Transporter\Headers;
+use Resend\ValueObjects\Transporter\Payload;
+
+/**
+ * Mock a client whose transporter answers each given path, in order.
+ *
+ * @param  array<int, array{0: string, 1: array}>  $responses
+ */
+function mockSequentialClient(array $responses): Client
+{
+    /** @var Mockery\MockInterface|Transporter $transporter */
+    $transporter = Mockery::mock(Transporter::class);
+
+    foreach ($responses as [$path, $response]) {
+        $transporter
+            ->shouldReceive('request')
+            ->once()
+            ->ordered()
+            ->withArgs(function (Payload $payload) use ($path) {
+                $uri = $payload->toRequest(BaseUri::from('api.resend.com'), Headers::withAuthorization(ApiKey::from('foo')))->getUri();
+                $pathWithQuery = $uri->getPath() . ($uri->getQuery() !== '' ? '?' . urldecode($uri->getQuery()) : '');
+
+                return $pathWithQuery === "/{$path}";
+            })
+            ->andReturn($response);
+    }
+
+    return new Client($transporter);
+}
+
+/**
+ * Run the callback and return the E_USER_NOTICE messages it triggered.
+ *
+ * @return string[]
+ */
+function captureListNotices(callable $callback): array
+{
+    $messages = [];
+
+    set_error_handler(function (int $errno, string $message) use (&$messages) {
+        $messages[] = $message;
+
+        return true;
+    }, E_USER_NOTICE);
+
+    try {
+        $callback();
+    } finally {
+        restore_error_handler();
+    }
+
+    return $messages;
+}
+
+function listPage(array $ids, bool $hasMore): array
+{
+    return [
+        'object' => 'list',
+        'has_more' => $hasMore,
+        'data' => array_map(fn (string $id) => ['id' => $id], $ids),
+    ];
+}
+
+beforeEach(function () {
+    Closure::bind(static fn () => Service::$missingLimitWarnings = [], null, Service::class)();
+});
+
+dataset('limit-required lists', [
+    'api keys' => ['api-keys', fn (Client $client, array $options) => $client->apiKeys->list($options)],
+    'audiences' => ['audiences', fn (Client $client, array $options) => $client->audiences->list($options)],
+    'broadcasts' => ['broadcasts', fn (Client $client, array $options) => $client->broadcasts->list($options)],
+    'domains' => ['domains', fn (Client $client, array $options) => $client->domains->list($options)],
+    'segments' => ['segments', fn (Client $client, array $options) => $client->segments->list($options)],
+    'segment contacts' => ['segments/seg_123/contacts', fn (Client $client, array $options) => $client->contacts->list(['segment_id' => 'seg_123'] + $options)],
+]);
+
+it('warns once when listing without a limit and still sends no limit', function (string $path, Closure $list) {
+    $client = mockSequentialClient([[$path, listPage([], false)], [$path, listPage([], false)]]);
+
+    $messages = captureListNotices(function () use ($client, $list) {
+        $list($client, []);
+        $list($client, []);
+    });
+
+    expect($messages)->toHaveCount(1)
+        ->and($messages[0])->toContain('without `limit` returns only the first 100 items')
+        ->and($messages[0])->toContain('March 9, 2027')
+        ->and($messages[0])->toContain('page with `after`');
+})->with('limit-required lists');
+
+it('does not warn when listing with a limit', function (string $path, Closure $list) {
+    $client = mockSequentialClient([["{$path}?limit=10", listPage([], false)]]);
+
+    $messages = captureListNotices(fn () => $list($client, ['limit' => 10]));
+
+    expect($messages)->toBeEmpty();
+})->with('limit-required lists');
+
+it('does not warn when listing all contacts without a segment', function () {
+    $client = mockSequentialClient([['contacts', listPage([], false)]]);
+
+    $messages = captureListNotices(fn () => $client->contacts->list());
+
+    expect($messages)->toBeEmpty();
+});

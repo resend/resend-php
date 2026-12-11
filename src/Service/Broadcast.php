@@ -58,6 +58,8 @@ class Broadcast extends Service
      */
     public function list(array $options = []): \Resend\Collection
     {
+        $this->warnListWithoutLimit(__METHOD__, 'broadcasts', $options);
+
         $payload = Payload::list('broadcasts', $options);
 
         $result = $this->transporter->request($payload);
