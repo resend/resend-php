@@ -44,9 +44,9 @@ it('can get a list of contacts', function () {
 });
 
 it('can get a list of contacts by segment_id', function () {
-    $client = mockClient('GET', 'segments/b6d24b8e-af0b-4c3c-be0c-359bbd97381a/contacts', [], [], contacts());
+    $client = mockClient('GET', 'segments/b6d24b8e-af0b-4c3c-be0c-359bbd97381a/contacts?limit=10', [], [], contacts());
 
-    $result = $client->contacts->list(['segment_id' => 'b6d24b8e-af0b-4c3c-be0c-359bbd97381a']);
+    $result = $client->contacts->list(['segment_id' => 'b6d24b8e-af0b-4c3c-be0c-359bbd97381a', 'limit' => 10]);
 
     expect($result)->toBeInstanceOf(Collection::class)
         ->data->toBeArray();
