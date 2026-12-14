@@ -36,7 +36,7 @@ function mockSequentialClient(array $responses): Client
 }
 
 /**
- * Run the callback and return the E_USER_NOTICE messages it triggered.
+ * Run the callback and return the E_USER_DEPRECATED messages it triggered.
  *
  * @return string[]
  */
@@ -48,7 +48,7 @@ function captureListNotices(callable $callback): array
         $messages[] = $message;
 
         return true;
-    }, E_USER_NOTICE);
+    }, E_USER_DEPRECATED);
 
     try {
         $callback();
@@ -73,32 +73,32 @@ beforeEach(function () {
 });
 
 dataset('limit-required lists', [
-    'api keys' => ['api-keys', fn (Client $client, array $options) => $client->apiKeys->list($options)],
-    'audiences' => ['audiences', fn (Client $client, array $options) => $client->audiences->list($options)],
-    'broadcasts' => ['broadcasts', fn (Client $client, array $options) => $client->broadcasts->list($options)],
-    'domains' => ['domains', fn (Client $client, array $options) => $client->domains->list($options)],
-    'segments' => ['segments', fn (Client $client, array $options) => $client->segments->list($options)],
-    'segment contacts' => ['segments/seg_123/contacts', fn (Client $client, array $options) => $client->contacts->list(['segment_id' => 'seg_123'] + $options)],
+    'api keys' => ['api-keys', 'apiKeys', []],
+    'audiences' => ['audiences', 'audiences', []],
+    'broadcasts' => ['broadcasts', 'broadcasts', []],
+    'domains' => ['domains', 'domains', []],
+    'segments' => ['segments', 'segments', []],
+    'segment contacts' => ['segments/seg_123/contacts', 'contacts', ['segment_id' => 'seg_123']],
 ]);
 
-it('warns once when listing without a limit and still sends no limit', function (string $path, Closure $list) {
+it('warns once when listing without a limit and still sends no limit', function (string $path, string $service, array $scope) {
     $client = mockSequentialClient([[$path, listPage([], false)], [$path, listPage([], false)]]);
 
-    $messages = captureListNotices(function () use ($client, $list) {
-        $list($client, []);
-        $list($client, []);
+    $messages = captureListNotices(function () use ($client, $service, $scope) {
+        $client->{$service}->list($scope);
+        $client->{$service}->list($scope);
     });
 
     expect($messages)->toHaveCount(1)
-        ->and($messages[0])->toContain('without `limit` returns only the first 100 items')
+        ->and($messages[0])->toContain('without `limit` returns only the first 20 items')
         ->and($messages[0])->toContain('March 9, 2027')
         ->and($messages[0])->toContain('page with `after`');
 })->with('limit-required lists');
 
-it('does not warn when listing with a limit', function (string $path, Closure $list) {
+it('does not warn when listing with a limit', function (string $path, string $service, array $scope) {
     $client = mockSequentialClient([["{$path}?limit=10", listPage([], false)]]);
 
-    $messages = captureListNotices(fn () => $list($client, ['limit' => 10]));
+    $messages = captureListNotices(fn () => $client->{$service}->list($scope + ['limit' => 10]));
 
     expect($messages)->toBeEmpty();
 })->with('limit-required lists');

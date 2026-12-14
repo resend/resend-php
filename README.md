@@ -60,7 +60,7 @@ do {
 } while ($page->has_more);
 ```
 
-From March 9, 2027, listing API keys, audiences, broadcasts, domains, segments or segment contacts without `limit` returns only the first 100 items (check `has_more`) instead of every item. Calling those `list()` methods without `limit` triggers a one-time `E_USER_NOTICE` as a reminder.
+From March 9, 2027, listing API keys, audiences, broadcasts, domains, segments or segment contacts without `limit` returns only the first 20 items (check `has_more`) instead of every item. Calling those `list()` methods without `limit` triggers a one-time `E_USER_DEPRECATED` as a reminder. Frameworks such as Laravel log it instead of throwing.
 
 > **Note**
 > This client is inspired by [OpenAI PHP](https://github.com/openai-php).
