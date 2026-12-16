@@ -21,6 +21,16 @@ function automationRun(): array
                 'created_at' => '2025-10-01 12:00:00.000000+00',
             ],
             [
+                'key' => 'once_per_month',
+                'type' => 'skip_repeats',
+                'status' => 'completed',
+                'started_at' => '2025-10-01 12:00:01.000000+00',
+                'completed_at' => '2025-10-01 12:00:01.000000+00',
+                'output' => null,
+                'error' => null,
+                'created_at' => '2025-10-01 12:00:01.000000+00',
+            ],
+            [
                 'key' => 'send_welcome',
                 'type' => 'send_email',
                 'status' => 'completed',
