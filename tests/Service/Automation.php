@@ -43,6 +43,55 @@ it('can create an automation', function () {
         ->id->toBe('c9b16d4f-ba6c-4e2e-b044-6bf4404e57fd');
 });
 
+it('can get an automation with a skip_repeats step', function () {
+    $client = mockClient('GET', 'automations/c9b16d4f-ba6c-4e2e-b044-6bf4404e57fd', [], [], automation());
+
+    $result = $client->automations->get('c9b16d4f-ba6c-4e2e-b044-6bf4404e57fd');
+
+    expect($result->steps[1])->toBe([
+        'key' => 'once_per_month',
+        'type' => 'skip_repeats',
+        'config' => ['skip' => 'for', 'duration' => '30 days'],
+    ]);
+});
+
+it('can create an automation with skip_repeats steps', function (array $config) {
+    $parameters = [
+        'name' => 'Welcome',
+        'steps' => [
+            [
+                'key' => 'trigger',
+                'type' => 'trigger',
+                'config' => ['event_name' => 'user.created'],
+            ],
+            [
+                'key' => 'once',
+                'type' => 'skip_repeats',
+                'config' => $config,
+            ],
+            [
+                'key' => 'welcome',
+                'type' => 'send_email',
+                'config' => ['template' => ['id' => 'tmpl_123']],
+            ],
+        ],
+        'connections' => [
+            ['from' => 'trigger', 'to' => 'once'],
+            ['from' => 'once', 'to' => 'welcome'],
+        ],
+    ];
+
+    $client = mockClient('POST', 'automations', $parameters, [], automation());
+
+    $result = $client->automations->create($parameters);
+
+    expect($result)->toBeInstanceOf(Automation::class)
+        ->id->toBe('c9b16d4f-ba6c-4e2e-b044-6bf4404e57fd');
+})->with([
+    'always' => [['skip' => 'always']],
+    'for a duration' => [['skip' => 'for', 'duration' => '30 days']],
+]);
+
 it('can get a list of automations', function () {
     $client = mockClient('GET', 'automations', [], [], automations());
 

@@ -16,6 +16,11 @@ function automation(): array
                 'config' => ['event_name' => 'user.created'],
             ],
             [
+                'key' => 'once_per_month',
+                'type' => 'skip_repeats',
+                'config' => ['skip' => 'for', 'duration' => '30 days'],
+            ],
+            [
                 'key' => 'send_welcome',
                 'type' => 'send_email',
                 'config' => [
@@ -81,6 +86,11 @@ function automation(): array
         'connections' => [
             [
                 'from' => 'trigger',
+                'to' => 'once_per_month',
+                'type' => 'default',
+            ],
+            [
+                'from' => 'once_per_month',
                 'to' => 'send_welcome',
                 'type' => 'default',
             ],
