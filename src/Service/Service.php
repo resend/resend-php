@@ -31,6 +31,7 @@ use Resend\Inboxes\Threads\Email as InboxThreadEmail;
 use Resend\Log;
 use Resend\Metrics;
 use Resend\Resource;
+use Resend\SecurityCheck;
 use Resend\Segment;
 use Resend\Suppression;
 use Resend\Template;
@@ -72,6 +73,7 @@ abstract class Service
         'inboxes' => Inbox::class,
         'logs' => Log::class,
         'receiving' => Receiving::class,
+        'security-checks' => SecurityCheck::class,
         'segments' => Segment::class,
         'suppressions' => Suppression::class,
         'templates' => Template::class,
