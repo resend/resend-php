@@ -43,6 +43,55 @@ it('can create an automation', function () {
         ->id->toBe('c9b16d4f-ba6c-4e2e-b044-6bf4404e57fd');
 });
 
+it('can get an automation with a topic_update step', function () {
+    $client = mockClient('GET', 'automations/c9b16d4f-ba6c-4e2e-b044-6bf4404e57fd', [], [], automation());
+
+    $result = $client->automations->get('c9b16d4f-ba6c-4e2e-b044-6bf4404e57fd');
+
+    expect($result->steps[7])->toBe([
+        'key' => 'update_topic',
+        'type' => 'topic_update',
+        'config' => [
+            'topic_id' => 'b6d24b8e-af0b-4c3c-be0c-359bbd97381e',
+            'subscription' => 'opt_in',
+        ],
+    ]);
+});
+
+it('can create an automation with a topic_update step', function (string $subscription) {
+    $parameters = [
+        'name' => 'Welcome series',
+        'steps' => [
+            [
+                'key' => 'trigger',
+                'type' => 'trigger',
+                'config' => ['event_name' => 'user.created'],
+            ],
+            [
+                'key' => 'update_topic',
+                'type' => 'topic_update',
+                'config' => [
+                    'topic_id' => 'b6d24b8e-af0b-4c3c-be0c-359bbd97381e',
+                    'subscription' => $subscription,
+                ],
+            ],
+        ],
+        'connections' => [
+            ['from' => 'trigger', 'to' => 'update_topic'],
+        ],
+    ];
+
+    $client = mockClient('POST', 'automations', $parameters, [], automation());
+
+    $result = $client->automations->create($parameters);
+
+    expect($result)->toBeInstanceOf(Automation::class)
+        ->id->toBe('c9b16d4f-ba6c-4e2e-b044-6bf4404e57fd');
+})->with([
+    'opt in' => ['opt_in'],
+    'opt out' => ['opt_out'],
+]);
+
 it('can get a list of automations', function () {
     $client = mockClient('GET', 'automations', [], [], automations());
 
