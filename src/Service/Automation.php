@@ -42,7 +42,7 @@ class Automation extends Service
      *     status?: 'enabled'|'disabled',
      *     steps: array<int, array{
      *         key: string,
-     *         type: 'trigger'|'send_email'|'delay'|'wait_for_event'|'condition'|'contact_update'|'contact_delete'|'add_to_segment',
+     *         type: 'trigger'|'send_email'|'delay'|'wait_for_event'|'condition'|'contact_update'|'contact_delete'|'add_to_segment'|'topic_update',
      *         config: array
      *     }>,
      *     connections: array<int, array{from: string, to: string, type?: 'default'|'condition_met'|'condition_not_met'|'timeout'|'event_received'}>
@@ -84,7 +84,7 @@ class Automation extends Service
      *     status?: 'enabled'|'disabled',
      *     steps?: array<int, array{
      *         key: string,
-     *         type: 'trigger'|'send_email'|'delay'|'wait_for_event'|'condition'|'contact_update'|'contact_delete'|'add_to_segment',
+     *         type: 'trigger'|'send_email'|'delay'|'wait_for_event'|'condition'|'contact_update'|'contact_delete'|'add_to_segment'|'topic_update',
      *         config: array
      *     }>,
      *     connections?: array<int, array{from: string, to: string, type?: 'default'|'condition_met'|'condition_not_met'|'timeout'|'event_received'}>
