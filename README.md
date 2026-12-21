@@ -24,10 +24,12 @@ First, install Resend via the [Composer](https://getcomposer.org/) package manag
 composer require resend/resend-php
 ```
 
+[Create an API key](https://resend.com/api-keys) and set `RESEND_API_KEY` in your server's environment before starting your app. Keep the key out of source code.
+
 Then, interact with Resend's API:
 
 ```php
-$resend = Resend::client('re_123456789');
+$resend = Resend::client(getenv('RESEND_API_KEY'));
 
 $resend->emails->send([
     'from' => 'onboarding@resend.dev',

@@ -16,6 +16,9 @@ class Resend
 
     /**
      * Creates a new Resend Client with the given API key.
+     *
+     * Set RESEND_API_KEY in your server's environment and pass it in,
+     * e.g. Resend::client(getenv('RESEND_API_KEY')).
      */
     public static function client(string $apiKey): Client
     {
