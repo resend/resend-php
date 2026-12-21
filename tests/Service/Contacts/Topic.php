@@ -16,7 +16,7 @@ it('can get a list of topic resources for a contact by ID', function () {
 });
 
 it('can get a list of topic resources for a contact by email', function () {
-    $client = mockClient('GET', 'contacts/steve.wozniak@gmail.com/topics', [], [], contactTopics());
+    $client = mockClient('GET', 'contacts/steve.wozniak%40gmail.com/topics', [], [], contactTopics());
 
     $result = $client->contacts->topics->get('steve.wozniak@gmail.com');
 
@@ -52,7 +52,7 @@ it('can list a page of topic resources for a contact', function () {
 });
 
 it('can list the previous page of topic resources for a contact by email', function () {
-    $client = mockClient('GET', 'contacts/steve.wozniak@gmail.com/topics?limit=2&before=ac7503ac-e027-4aea-94b3-b0acd46f65f9', [], [], contactTopics());
+    $client = mockClient('GET', 'contacts/steve.wozniak%40gmail.com/topics?limit=2&before=ac7503ac-e027-4aea-94b3-b0acd46f65f9', [], [], contactTopics());
 
     $result = $client->contacts->topics->list('steve.wozniak@gmail.com', [
         'limit' => 2,
@@ -82,4 +82,30 @@ it('can update topic resources for a contact by ID', function () {
 
     expect($result)->toBeInstanceOf(Contact::class)
         ->id->toBe('e169aa45-1ecf-4183-9955-b1499d5701d3');
+});
+
+it('encodes the contact email when listing topics for a contact', function () {
+    $client = mockClient('GET', 'contacts/a%23b%40example.com/topics', [], [], contactTopics());
+
+    $result = $client->contacts->topics->list('a#b@example.com');
+
+    expect($result)->toBeInstanceOf(Collection::class);
+});
+
+it('encodes the contact email when updating topics for a contact', function () {
+    $client = mockClient('PATCH', 'contacts/user%25domain.com%40gtempaccount.com/topics', [
+        [
+            'id' => 'b6d24b8e-af0b-4c3c-be0c-359bbd97381e',
+            'subscription' => 'opt_out',
+        ],
+    ], [], contact());
+
+    $result = $client->contacts->topics->update('user%domain.com@gtempaccount.com', [
+        [
+            'id' => 'b6d24b8e-af0b-4c3c-be0c-359bbd97381e',
+            'subscription' => 'opt_out',
+        ],
+    ]);
+
+    expect($result)->toBeInstanceOf(Contact::class);
 });
