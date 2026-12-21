@@ -13,7 +13,7 @@ it('can get a contact by id', function () {
 });
 
 it('can get a contact by email', function () {
-    $client = mockClient('GET', 'contacts/steve.wozniak@gmail.com', [], [], contact());
+    $client = mockClient('GET', 'contacts/steve.wozniak%40gmail.com', [], [], contact());
 
     $result = $client->contacts->get('steve.wozniak@gmail.com');
 
@@ -66,7 +66,7 @@ it('can update a contact by id', function () {
 });
 
 it('can update a contact by email', function () {
-    $client = mockClient('PATCH', 'contacts/steve.wozniak@gmail.com', [
+    $client = mockClient('PATCH', 'contacts/steve.wozniak%40gmail.com', [
         'first_name' => 'Steve',
     ], [], contact());
 
@@ -88,10 +88,54 @@ it('can remove a contact by id', function () {
 });
 
 it('can remove a contact by email', function () {
-    $client = mockClient('DELETE', 'contacts/steve.wozniak@gmail.com', [], [], contact());
+    $client = mockClient('DELETE', 'contacts/steve.wozniak%40gmail.com', [], [], contact());
 
     $result = $client->contacts->remove('steve.wozniak@gmail.com');
 
     expect($result)->toBeInstanceOf(Contact::class)
         ->id->toBe('e169aa45-1ecf-4183-9955-b1499d5701d3');
+});
+
+it('encodes reserved characters when getting a contact by email', function () {
+    $client = mockClient('GET', 'contacts/a%23b%40example.com', [], [], contact());
+
+    $result = $client->contacts->get('a#b@example.com');
+
+    expect($result)->toBeInstanceOf(Contact::class);
+});
+
+it('encodes a percent sign when getting a contact by email', function () {
+    $client = mockClient('GET', 'contacts/user%25domain.com%40gtempaccount.com', [], [], contact());
+
+    $result = $client->contacts->get('user%domain.com@gtempaccount.com');
+
+    expect($result)->toBeInstanceOf(Contact::class);
+});
+
+it('encodes reserved characters when updating a contact by email', function () {
+    $client = mockClient('PATCH', 'contacts/a%23b%40example.com', [
+        'first_name' => 'Steve',
+    ], [], contact());
+
+    $result = $client->contacts->update('a#b@example.com', [
+        'first_name' => 'Steve',
+    ]);
+
+    expect($result)->toBeInstanceOf(Contact::class);
+});
+
+it('encodes a percent sign when removing a contact by email', function () {
+    $client = mockClient('DELETE', 'contacts/user%25domain.com%40gtempaccount.com', [], [], contact());
+
+    $result = $client->contacts->remove('user%domain.com@gtempaccount.com');
+
+    expect($result)->toBeInstanceOf(Contact::class);
+});
+
+it('encodes reserved characters when removing a contact by email', function () {
+    $client = mockClient('DELETE', 'contacts/a%23b%40example.com', [], [], contact());
+
+    $result = $client->contacts->remove('a#b@example.com');
+
+    expect($result)->toBeInstanceOf(Contact::class);
 });
