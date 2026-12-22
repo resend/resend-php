@@ -195,6 +195,39 @@ test('request can throw resend errors with an unlisted name', function () {
     });
 });
 
+test('request can throw resend errors without a name or error key', function () {
+    $payload = Payload::create('email', ['to' => 'test@resend.com']);
+    $response = new Response(500, ['content-type' => 'application/json'], json_encode([
+        'message' => 'Something went wrong.',
+    ]));
+
+    $this->client
+        ->shouldReceive('sendRequest')
+        ->once()
+        ->andReturn($response);
+
+    expect(fn () => $this->http->request($payload))->toThrow(function (ErrorException $exception) {
+        expect($exception->getMessage())->toBe('Something went wrong.')
+            ->and($exception->getErrorCode())->toBe(500)
+            ->and($exception->getErrorType())->toBe('application_error');
+    });
+});
+
+test('request can throw resend errors without a message', function () {
+    $payload = Payload::create('email', ['to' => 'test@resend.com']);
+    $response = new Response(502, ['content-type' => 'application/json'], '{}');
+
+    $this->client
+        ->shouldReceive('sendRequest')
+        ->once()
+        ->andReturn($response);
+
+    expect(fn () => $this->http->request($payload))->toThrow(function (ErrorException $exception) {
+        expect($exception->getMessage())->toBe('{}')
+            ->and($exception->getErrorCode())->toBe(502);
+    });
+});
+
 test('request can throw json error', function () {
     $payload = Payload::create('email', ['to' => 'test@resend.com']);
     $response = new Response(422, ['content-type' => 'application/json'], 'err');
