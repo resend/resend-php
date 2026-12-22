@@ -27,6 +27,25 @@ it('can create a template resource', function () {
         ->id->toBe('34a080c9-b17d-4187-ad80-5af20266e535');
 });
 
+it('can create a template resource with an idempotency key', function () {
+    $client = mockClient('POST', 'templates', [
+        'name' => 'reset-password',
+        'html' => '<h1>Hello, world!</h1>',
+    ], [
+        'Idempotency-Key' => 'unique-key',
+    ], template());
+
+    $result = $client->templates->create([
+        'name' => 'reset-password',
+        'html' => '<h1>Hello, world!</h1>',
+    ], [
+        'idempotency_key' => 'unique-key',
+    ]);
+
+    expect($result)->toBeInstanceOf(Template::class)
+        ->id->toBe('34a080c9-b17d-4187-ad80-5af20266e535');
+});
+
 it('can get a list of template resources', function () {
     $client = mockClient('GET', 'templates', [], [], templates());
 

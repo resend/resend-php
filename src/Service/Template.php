@@ -27,7 +27,7 @@ class Template extends Service
      */
     public function create(array $parameters, array $options = []): \Resend\Template
     {
-        $payload = Payload::create('templates', $parameters);
+        $payload = Payload::create('templates', $parameters, $options);
 
         $result = $this->transporter->request($payload);
 
