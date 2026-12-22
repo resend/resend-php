@@ -2,10 +2,24 @@
 
 namespace Resend\Service;
 
+use Resend\Contracts\Transporter;
+use Resend\Service\SecurityChecks\Finding;
 use Resend\ValueObjects\Transporter\Payload;
 
 class SecurityCheck extends Service
 {
+    public Finding $findings;
+
+    /**
+     * Create a new security check service instance with the given transport.
+     */
+    public function __construct(Transporter $transporter)
+    {
+        $this->findings = new Finding($transporter);
+
+        parent::__construct($transporter);
+    }
+
     /**
      * List every security check, with the result of its latest run.
      *
