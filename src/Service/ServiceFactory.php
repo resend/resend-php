@@ -24,6 +24,7 @@ class ServiceFactory
         'events' => Event::class,
         'inboxes' => Inbox::class,
         'logs' => Log::class,
+        'securityChecks' => SecurityCheck::class,
         'segments' => Segment::class,
         'suppressions' => Suppression::class,
         'templates' => Template::class,
