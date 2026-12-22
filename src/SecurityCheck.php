@@ -13,7 +13,7 @@ namespace Resend;
  * @property null|string $dashboard_url The dashboard page where the findings can be fixed.
  * @property null|string $updated_at Time of the latest run, or null when the check hasn't run yet.
  * @property null|string $status_changed_at Time the status last changed, or null when the check hasn't run yet.
- * @property int $finding_count How many API keys, apps, client versions, or members the check flags. List the check's findings to see them.
+ * @property int $finding_count How many API keys, apps, client versions, or members the check flags. List the check's findings to see them. Members are only listed in the dashboard.
  */
 class SecurityCheck extends Resource
 {
