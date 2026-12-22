@@ -14,11 +14,13 @@ it('can get a list of security checks', function () {
 
     expect($result->data[0])->toBeInstanceOf(SecurityCheck::class)
         ->id->toBe('sdks.up_to_date')
-        ->findings->{0}->latest_version->toBeNull();
+        ->name->toBe('Resend client versions')
+        ->updated_at->toBe('2026-12-10 03:00:00+00')
+        ->finding_count->toBe(1);
 
     expect($result->data[1])
         ->status->toBe('unknown')
-        ->evaluated_at->toBeNull();
+        ->updated_at->toBeNull();
 });
 
 it('can get a security check', function () {
