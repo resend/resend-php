@@ -95,7 +95,9 @@ class HttpTransporter implements Transporter
      */
     protected function throwIfJsonError(ResponseInterface $response, string $contents): void
     {
-        if ($response->getStatusCode() < 400) {
+        $statusCode = $response->getStatusCode();
+
+        if ($statusCode < 400) {
             return;
         }
 
@@ -107,15 +109,18 @@ class HttpTransporter implements Transporter
         try {
             $response = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
 
-            if (isset($response['error']) || isset($response['name'])) {
-                $error = $response['error'] ?? $response;
+            $error = $response['error'] ?? $response;
 
-                if (! is_array($error)) {
-                    $error = ['message' => is_string($error) ? $error : json_encode($error)];
-                }
-
-                throw new ErrorException($error);
+            if (! is_array($error)) {
+                $error = ['message' => is_string($error) ? $error : json_encode($error)];
             }
+
+            // Not every error body carries these, but ErrorException relies on them.
+            $error['message'] ??= $contents;
+            $error['name'] ??= 'application_error';
+            $error['statusCode'] ??= $statusCode;
+
+            throw new ErrorException($error);
         } catch (JsonException $jsonException) {
             throw new UnserializableResponse($jsonException, $contents);
         }

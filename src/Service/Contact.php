@@ -35,7 +35,7 @@ class Contact extends Service
      */
     public function get(string $idOrEmail): \Resend\Contact
     {
-        $payload = Payload::get('contacts', $idOrEmail);
+        $payload = Payload::get('contacts', rawurlencode($idOrEmail));
 
         $result = $this->transporter->request($payload);
 
@@ -84,7 +84,7 @@ class Contact extends Service
      */
     public function update(string $idOrEmail, array $parameters): \Resend\Contact
     {
-        $payload = Payload::update('contacts', $idOrEmail, $parameters);
+        $payload = Payload::update('contacts', rawurlencode($idOrEmail), $parameters);
 
         $result = $this->transporter->request($payload);
 
@@ -98,7 +98,7 @@ class Contact extends Service
      */
     public function remove(string $idOrEmail): \Resend\Contact
     {
-        $payload = Payload::delete('contacts', $idOrEmail);
+        $payload = Payload::delete('contacts', rawurlencode($idOrEmail));
 
         $result = $this->transporter->request($payload);
 
