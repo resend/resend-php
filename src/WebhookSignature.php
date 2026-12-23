@@ -63,12 +63,19 @@ final class WebhookSignature
      */
     protected static function getSecret(string $secret): string
     {
+        $secret = trim($secret);
         $prefix = 'whsec_';
         if (substr($secret, 0, strlen($prefix)) === $prefix) {
             $secret = substr($secret, strlen($prefix));
         }
 
-        return base64_decode($secret);
+        $key = base64_decode($secret, true);
+
+        if ($key === false || $key === '') {
+            throw new WebhookSignatureVerificationException('Webhook secret is empty or is not valid base64');
+        }
+
+        return $key;
     }
 
     /**
