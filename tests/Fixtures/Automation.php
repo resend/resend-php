@@ -69,6 +69,14 @@ function automation(): array
                 'config' => ['segment_id' => 'seg_xxxxxxxxx'],
             ],
             [
+                'key' => 'update_topic',
+                'type' => 'topic_update',
+                'config' => [
+                    'topic_id' => 'b6d24b8e-af0b-4c3c-be0c-359bbd97381e',
+                    'subscription' => 'opt_in',
+                ],
+            ],
+            [
                 'key' => 'remove_contact',
                 'type' => 'contact_delete',
                 'config' => (object) [],
@@ -127,6 +135,11 @@ function automation(): array
             [
                 'from' => 'update_contact',
                 'to' => 'add_to_active',
+                'type' => 'default',
+            ],
+            [
+                'from' => 'add_to_active',
+                'to' => 'update_topic',
                 'type' => 'default',
             ],
         ],
